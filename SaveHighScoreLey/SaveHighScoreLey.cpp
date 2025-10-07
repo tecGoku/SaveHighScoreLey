@@ -157,6 +157,7 @@ void LoadHighScores() {
 	ifstream fin("highscores.dat", ios::in | ios::binary);
 	if (fin.good()) {
 		while (!fin.eof() && fin.peek() != EOF) {
+			//Using setw and setfill to ensure two digit formatting for hours, minutes, days, and months to make everything uniform regardless whether the user entered one or two digits.
 			fin.read((char*)&loadedHighScore, sizeof(HighScore));
 			cout << loadedHighScore.playerName << " - " << loadedHighScore.score << " - " 
 				<< setw(2) << setfill('0') << loadedHighScore.hour << ":"
@@ -189,7 +190,6 @@ void LoadFromFile() {
 	fin.seekg(0, ios::end);
 	std::streamoff fileSize = fin.tellg();
 	highScoreCount = static_cast<int>(fileSize / sizeof(HighScore));
-	highScoreCount = fileSize / sizeof(HighScore);
 	fin.seekg(0, ios::beg);
 	delete[] highScores;
 	highScores = new HighScore[highScoreCount];
