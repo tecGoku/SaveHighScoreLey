@@ -3,18 +3,235 @@
 using namespace std;
 
 struct HighScore {
-	string name;
+	//After consulting with people who had already done the project, I was told using a char array would be easier than a string.
+	char playerName[20];
 	int score;
-	string date;
+	int hour;
+	int minute;
+	int day;
+	int month;
+	int year;
 };
 
-int main() {
+//Using an array to store multiple high scores at once.
+HighScore* highScores = nullptr;
+int highScoreCount = 0;
 
+//Function declarations so that I can call them.
+void MainMenu();
+void SaveNewHighScore();
+void SaveAllToFile();
+void LoadHighScores();
+void LoadFromFile();
+void SortHighScores();
+int FindByName(const char* name);
+
+int main() {
+	//I can't call this function multiple times, so I call MainMenu() immediately.
+	MainMenu();
+	delete[] highScores;
+	return 0;
+}
+
+//I create a main menu function outside of main() so I can call it multiple times to have a navigateable program, rather than having to restart to do other functions.
+void MainMenu() {
+	//Gives clear instructions to the user on how to navigate the program.
+	std::cout << "Please type the digit of which function you would like to perform: \n1. Save New High Score\n2. Load High Scores\n3. Exit Program\n";
+	//I have to create a variable to store the user's choice. I tried int and char but an integer caused the program to crash if the user inputted a letter or if I entered multiple incorrect integers.
+	//With char, it would call the else statement for each character in the input, so typing "egg" called the else statement three times.
+	string choice;
+	cin >> choice;
+	//If the user types one, LoadHighScores() is called. If the user types two, SaveNewHighScore() is called. If the user types anything else, an error message is displayed and MainMenu() is called again.
+	if (choice == "1") {
+		SaveNewHighScore();
+	}
+	else if (choice == "2") {
+		LoadHighScores();
+	}
+	else if (choice == "3") {
+		std::cout << "Exiting program\n";
+		return;
+	}
+	else {
+		std::cout << "Invalid number selected. Try again.\n";
+		MainMenu();
+	}
 }
 
 void SaveNewHighScore() {
-	
+	LoadFromFile();
+	HighScore newHighScore;
+	std::cout << "Enter your name: ";
+	cin >> newHighScore.playerName;
+	if (strlen(newHighScore.playerName) > 20) {
+		std::cout << "Name too long. Please use 20 characters or less.\n";
+		SaveNewHighScore();
+		return;
+	}
+	std::cout << "Enter your score: ";
+	cin >> newHighScore.score;
+	if (newHighScore.score <= 0) {
+		std::cout << "Score must be a number above 0.\n";
+		MainMenu();
+		return;
+	}
+	std::cout << "Enter the hour you achieved this score (00-23): ";
+	cin >> newHighScore.hour;
+	if (newHighScore.hour < 0 || newHighScore.hour > 23) {
+		std::cout << "Hour must be between 00 and 23.\n";
+		MainMenu();
+		return;
+	}
+	std::cout << "Enter the minute you achieved this score (00-59): ";
+	cin >> newHighScore.minute;
+	if (newHighScore.minute < 0 || newHighScore.minute > 59) {
+		std::cout << "Minute must be between 00 and 59.\n";
+		MainMenu();
+		return;
+	}
+	std::cout << "Enter the day you achieved this score (01-31): ";
+	cin >> newHighScore.day;
+	if (newHighScore.day < 1 || newHighScore.day > 31) {
+		std::cout << "Day must be between 01 and 31.\n";
+		MainMenu();
+		return;
+	}
+	std::cout << "Enter the month you achieved this score (01-12): ";
+	cin >> newHighScore.month;
+	if (newHighScore.month < 1 || newHighScore.month > 12) {
+		std::cout << "Month must be between 01 and 12.\n";
+		MainMenu();
+		return;
+	}
+	std::cout << "Enter the year you achieved this score (YYYY): ";
+	cin >> newHighScore.year;
+	if (newHighScore.year < 0) {
+		std::cout << "Year must be a positive number.\n";
+		MainMenu();
+		return;
+	}
+	int idx = FindByName(newHighScore.playerName);
+	if (idx != -1) {
+		if (newHighScore.score > highScores[idx].score) {
+			highScores[idx] = newHighScore;
+			std::cout << "New high score for " << newHighScore.playerName << " saved!\n";
+		}
+		else {
+			std::cout << "Existing score for " << newHighScore.playerName << " is higher. New score not saved.\n";
+		}
+	}
+	else {
+		HighScore* temp = new HighScore[highScoreCount + 1];
+		for (int i = 0; i < highScoreCount; ++i) {
+			temp[i] = highScores[i];
+		}
+		temp[highScoreCount] = newHighScore;
+		delete[] highScores;
+		highScores = temp;
+		highScoreCount++;
+		std::cout << "High score for new player " << newHighScore.playerName << " saved!\n";
+	}
+	SortHighScores();
+	SaveAllToFile();
+	std::cout << "High scores saved successfully!\nPress any key to return to the main menu.\n";
+	char exitChar;
+	std::cin >> exitChar;
+	MainMenu();
+	return;
 }
 
 void LoadHighScores() {
+	LoadFromFile();
+	if (highScoreCount == 0) {
+		std::cout << "No high scores to display.\n";
+		std::cout << "Press any key to return to the main menu.\n";
+		char exitChar;
+		cin >> exitChar;
+		MainMenu();
+		return;
+	}
+	SortHighScores();
+	HighScore loadedHighScore;
+	ifstream fin("highscores.dat", ios::in | ios::binary);
+	if (fin.good()) {
+		while (!fin.eof() && fin.peek() != EOF) {
+			fin.read((char*)&loadedHighScore, sizeof(HighScore));
+			cout << loadedHighScore.playerName << " - " << loadedHighScore.score << " - " 
+				<< (loadedHighScore.hour < 10 ? "0" : "") << loadedHighScore.hour << ":" 
+				<< (loadedHighScore.minute < 10 ? "0" : "") << loadedHighScore.minute << " " 
+				<< (loadedHighScore.day < 10 ? "0" : "") << loadedHighScore.day << "/" 
+				<< (loadedHighScore.month < 10 ? "0" : "") << loadedHighScore.month << "/" 
+				<< loadedHighScore.year << "\n";
+		}
+	}
+	else if (!fin) {
+		std::cout << "No high score file found.\n";
+		highScoreCount = 0;
+	}
+	std::cout << "Press any key to return to the main menu.\n";
+	char exitChar;
+	cin >> exitChar;
+	MainMenu();
+	return;
+}
+
+void LoadFromFile() {
+	ifstream fin("highscores.dat", ios::in | ios::binary);
+	if (!fin) {
+		highScoreCount = 0;
+		delete[] highScores;
+		highScores = nullptr;
+		return;
+	}
+
+	fin.seekg(0, ios::end);
+	std::streamoff fileSize = fin.tellg();
+	highScoreCount = static_cast<int>(fileSize / sizeof(HighScore));
+	highScoreCount = fileSize / sizeof(HighScore);
+	fin.seekg(0, ios::beg);
+	delete[] highScores;
+	highScores = new HighScore[highScoreCount];
+	fin.read((char*)highScores, fileSize);
+	fin.close();
+}
+
+void SortHighScores() {
+	if (highScoreCount <= 1) return;
+	for (int i = 0; i < highScoreCount - 1; ++i) {
+		for (int j = 0; j < highScoreCount - i - 1; ++j) {
+			if (highScores[j].score < highScores[j + 1].score) {
+				HighScore temp = highScores[j];
+				highScores[j] = highScores[j + 1];
+				highScores[j + 1] = temp;
+			}
+		}
+	}
+	ofstream fout("highscores.dat", ios::out | ios::binary);
+	if (fout.good()) {
+		fout.write((char*)highScores, highScoreCount * sizeof(HighScore));
+		fout.close();
+	}
+	else {
+		std::cout << "Error writing sorted scores to file.\n";
+	}
+}
+
+int FindByName(const char* name) {
+	for (int i = 0; i < highScoreCount; ++i) {
+		if (strcmp(highScores[i].playerName, name) == 0) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+void SaveAllToFile() {
+	ofstream fout("highscores.dat", ios::out | ios::binary);
+	if (fout.good()) {
+		fout.write((char*)highScores, highScoreCount * sizeof(HighScore));
+		fout.close();
+	}
+	else {
+		std::cout << "Error writing scores to file.\n";
+	}
 }
