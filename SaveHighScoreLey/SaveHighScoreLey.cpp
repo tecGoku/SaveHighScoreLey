@@ -60,23 +60,32 @@ void MainMenu() {
 	}
 }
 
+//This function appends a new high score to the file.
 void SaveNewHighScore() {
+	//Load from file to make sure that the existing high score file is loaded and not overwritten.
 	LoadFromFile();
+	//Create a temporary HighScore to stor the player's input.
 	HighScore newHighScore;
+	//Get user name.
 	std::cout << "Enter your name: ";
 	cin >> newHighScore.playerName;
+	//I chose 20 characters as it allows longer names/usernames and for people with common names they can customize it so 2 James don't overwrite each other's scores. It also keeps file size down but who cares about that lmao.
 	if (strlen(newHighScore.playerName) > 20) {
 		std::cout << "Name too long. Please use 20 characters or less.\n";
 		SaveNewHighScore();
 		return;
 	}
+	//I set the score limit to 999,999,999 because most arcade games that I've seen (which are usually the most common use cases for a high score system) were usually limited to 9 digits.
+	//I also check to make sure someone hasn't entered a negative number or zero.
 	std::cout << "Enter your score: ";
 	cin >> newHighScore.score;
-	if (newHighScore.score <= 0) {
-		std::cout << "Score must be a number above 0.\n";
+	if (newHighScore.score <= 0 || newHighScore.score > 999999999) {
+		std::cout << "Score must be a number above 0 but below 1 million.\n";
 		MainMenu();
 		return;
 	}
+	//I experimented using #include <ctime> to get the local time, but I kept getting error messages saying it was unsafe and the only solution I saw was to include #pragma warning(disable : 4996) 
+	// I felt this solution didn't conform to the instruction "Your completed program must compile without errors or warnings", so I instead opted to just have the user input the date and time manually and format it instead.
 	std::cout << "Enter the hour you achieved this score (00-23): ";
 	cin >> newHighScore.hour;
 	if (newHighScore.hour < 0 || newHighScore.hour > 23) {
@@ -160,11 +169,11 @@ void LoadHighScores() {
 			//Using setw and setfill to ensure two digit formatting for hours, minutes, days, and months to make everything uniform regardless whether the user entered one or two digits.
 			fin.read((char*)&loadedHighScore, sizeof(HighScore));
 			cout << loadedHighScore.playerName << " - " << loadedHighScore.score << " - " 
-				<< setw(2) << setfill('0') << loadedHighScore.hour << ":"
-				<< setw(2) << setfill('0') << loadedHighScore.minute << " "
-				<< setw(2) << setfill('0') << loadedHighScore.day << "/"
-				<< setw(2) << setfill('0') << loadedHighScore.month << "/"
-				<< loadedHighScore.year << "\n";
+			<< setw(2) << setfill('0') << loadedHighScore.hour << ":"
+			<< setw(2) << setfill('0') << loadedHighScore.minute << " "
+			<< setw(2) << setfill('0') << loadedHighScore.day << "/"
+			<< setw(2) << setfill('0') << loadedHighScore.month << "/"
+			<< loadedHighScore.year << "\n";
 		}
 	}
 	else if (!fin) {
