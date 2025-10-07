@@ -1,5 +1,7 @@
 #include <iostream>
 #include <fstream>
+//Including iomanip to format the date and time output.
+#include <iomanip>
 using namespace std;
 
 struct HighScore {
@@ -41,7 +43,7 @@ void MainMenu() {
 	//With char, it would call the else statement for each character in the input, so typing "egg" called the else statement three times.
 	string choice;
 	cin >> choice;
-	//If the user types one, LoadHighScores() is called. If the user types two, SaveNewHighScore() is called. If the user types anything else, an error message is displayed and MainMenu() is called again.
+	//If the user types one, LoadHighScores() is called, two, SaveNewHighScore() is called, three the program stops. If the user types anything else, an error message is displayed and MainMenu() is called again.
 	if (choice == "1") {
 		SaveNewHighScore();
 	}
@@ -105,8 +107,8 @@ void SaveNewHighScore() {
 	}
 	std::cout << "Enter the year you achieved this score (YYYY): ";
 	cin >> newHighScore.year;
-	if (newHighScore.year < 0) {
-		std::cout << "Year must be a positive number.\n";
+	if (newHighScore.year < 1000 || newHighScore.year > 9999) {
+		std::cout << "Year must be a positive 4 digit number.\n";
 		MainMenu();
 		return;
 	}
@@ -157,10 +159,10 @@ void LoadHighScores() {
 		while (!fin.eof() && fin.peek() != EOF) {
 			fin.read((char*)&loadedHighScore, sizeof(HighScore));
 			cout << loadedHighScore.playerName << " - " << loadedHighScore.score << " - " 
-				<< (loadedHighScore.hour < 10 ? "0" : "") << loadedHighScore.hour << ":" 
-				<< (loadedHighScore.minute < 10 ? "0" : "") << loadedHighScore.minute << " " 
-				<< (loadedHighScore.day < 10 ? "0" : "") << loadedHighScore.day << "/" 
-				<< (loadedHighScore.month < 10 ? "0" : "") << loadedHighScore.month << "/" 
+				<< setw(2) << setfill('0') << loadedHighScore.hour << ":"
+				<< setw(2) << setfill('0') << loadedHighScore.minute << " "
+				<< setw(2) << setfill('0') << loadedHighScore.day << "/"
+				<< setw(2) << setfill('0') << loadedHighScore.month << "/"
 				<< loadedHighScore.year << "\n";
 		}
 	}
