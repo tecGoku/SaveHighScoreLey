@@ -27,7 +27,8 @@ void SaveNewHighScore();
 void SaveAllToFile();
 void DisplayHighScores();
 void LoadFromFile();
-void SortHighScores();
+void SortHighScores(HighScore* arr, int low, int high);
+int Partition(HighScore* arr, int low, int high);
 int FindByName(const char* name);
 
 int main() {
@@ -152,7 +153,7 @@ void SaveNewHighScore() {
 		std::cout << "High score for new player " << newHighScore.playerName << " saved!\n";
 	}
 	//Sort all the highscores and save the files.
-	SortHighScores();
+	SortHighScores(highScores, 0, highScoreCount - 1);
 	SaveAllToFile();
 	std::cout << "High scores saved successfully!\nEnter any key to return to the main menu.\n";
 	//So I searched how to detect if the user presses a key so I could create a "press any key to continue" function but it looks to be platform dependant and I don't want to get marked down if a marker tries to use linux, so everyone must suffer.
@@ -165,6 +166,7 @@ void SaveNewHighScore() {
 void DisplayHighScores() {
 	//"To display the scores from the file, you must first load the file" - Sun Tzu, The art of war.
 	LoadFromFile();
+	//Checks to see if there are no high scores in the file
 	if (highScoreCount == 0) {
 		std::cout << "No high scores to display.\n";
 		std::cout << "Enter any key to return to the main menu.\n";
@@ -173,9 +175,13 @@ void DisplayHighScores() {
 		MainMenu();
 		return;
 	}
-	SortHighScores();
+	//Sorts the high scores, just in case they have not been sorted properly beforehand (like if someone imports a custom file)
+	SortHighScores(highScores, 0, highScoreCount - 1);
+	//Creates the variable we will use to contain the file contents
 	HighScore loadedHighScore;
+	//Opens the file
 	ifstream fin("highscores.dat", ios::in | ios::binary);
+	//If the file is loaded correctly with no errors we read the data into loadedHighScore and then display them. 
 	if (fin.good()) {
 		while (!fin.eof() && fin.peek() != EOF) {
 			//Using setw and setfill to ensure two digit formatting for hours, minutes, days, and months to make everything uniform regardless whether the user entered one or two digits.
@@ -188,7 +194,7 @@ void DisplayHighScores() {
 			<< loadedHighScore.year << "\n";
 		}
 	}
-	//This is in case there's an error when loading the file so everything doesn't die (maybe hopefully).
+	//This is in case the file doesn't exist or cannot be read due to errors
 	else if (!fin) {
 		std::cout << "No high score file found.\n";
 		highScoreCount = 0;
@@ -201,35 +207,50 @@ void DisplayHighScores() {
 }
 
 void LoadFromFile() {
+	//Same opening file and checking that the file exists/can be read
 	ifstream fin("highscores.dat", ios::in | ios::binary);
 	if (!fin) {
-		highScoreCount = 0;
-		delete[] highScores;
-		highScores = nullptr;
 		return;
 	}
-
+	//Creates a pointer at the end of the file
 	fin.seekg(0, ios::end);
+	//Gets the position via file size in bytes and turns it into an integer
 	std::streamoff fileSize = fin.tellg();
+	//This calculates how many HighScores are in the file by dividing it
 	highScoreCount = static_cast<int>(fileSize / sizeof(HighScore));
+	//This resets to the start to read the contents
 	fin.seekg(0, ios::beg);
+	//Deletes any pre-exisitng data in the array
 	delete[] highScores;
+	//Assigns all the data to highScores as an array of the HighScore type.
 	highScores = new HighScore[highScoreCount];
+	//fin.read helps prevent corrupted or incompatible data being written to highScores
 	fin.read((char*)highScores, fileSize);
 	fin.close();
 }
 
-void SortHighScores() {
+void SortHighScores(HighScore* array, int low, int high) {
+	//If the high score count is 0 or 1 it doesn't need to be sorted.
 	if (highScoreCount <= 1) return;
-	for (int i = 0; i < highScoreCount - 1; ++i) {
-		for (int j = 0; j < highScoreCount - i - 1; ++j) {
-			if (highScores[j].score < highScores[j + 1].score) {
-				HighScore temp = highScores[j];
-				highScores[j] = highScores[j + 1];
-				highScores[j + 1] = temp;
-			}
-		}
+	//I was using bubble sort to get basic functionality to see if the changes were being saved 
+	//for (int i = 0; i < highScoreCount - 1; ++i) {
+	//	for (int j = 0; j < highScoreCount - i - 1; ++j) {
+	//		if (highScores[j].score < highScores[j + 1].score) {
+	//			HighScore temp = highScores[j];
+	//			highScores[j] = highScores[j + 1];
+	//			highScores[j + 1] = temp;
+	//		}
+	//	}
+	//}
+
+	//I 100% just searched quick sort tutorial and followed what programiz.com/dsa/quick-sort said to do.
+	if (low < high) {
+		//finds the pivot element
+		int pi = Partition(array, low, high);
+		SortHighScores(array, low, pi - 1);
+		SortHighScores(array, pi + 1, high);
 	}
+
 	ofstream fout("highscores.dat", ios::out | ios::binary);
 	if (fout.good()) {
 		fout.write((char*)highScores, highScoreCount * sizeof(HighScore));
@@ -238,6 +259,26 @@ void SortHighScores() {
 	else {
 		std::cout << "Error writing sorted scores to file.\n";
 	}
+}
+
+int Partition(HighScore* array, int low, int high) {
+	int pivot = array[high].score;
+	int i = low - 1;
+
+	for (int j = low; j < high; j++) {
+		if (array[j].score <= pivot) {
+			i++;
+			swap(&array[i], &array[j]);
+		}
+	}
+	swap(&array[i + 1], &array[high]);
+	return (i + 1);
+}
+
+void swap(int* a, int* b) {
+	int t + *a;
+	*a = *b;
+	*b = t;
 }
 
 int FindByName(const char* name) {
