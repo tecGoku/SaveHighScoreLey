@@ -32,8 +32,8 @@ void LoadFromFile();
 void SortHighScores(HighScore* arr, int low, int high);
 int Partition(HighScore* arr, int low, int high);
 int FindByName(const char* name);
-void swap(int* a, int* b);
 void SearchByName(const char* name);
+int GetValidatedInt(const string& prompt, int minValue, int maxValue);
 
 int main() {
 	//I learned I can't call this function multiple times, so I call MainMenu() immediately, rather than making any functions in here.
@@ -97,81 +97,23 @@ void SaveNewHighScore() {
 	}
 	//I set the score limit to 999,999,999 because most arcade games that I've seen (which are usually the most common use cases for a high score system) were usually limited to 9 digits.
 	//I also check to make sure someone hasn't entered a negative number or zero.
-	cout << "Enter your score: ";
-	cin >> newHighScore.score;
 	//Jaxon found that I had completely forgotten to check if non-numbers were entered, and crashed the program in 3 seconds after asked him to look over it, so I added this while loop to check if letters are entered.
-	while (!(cin >> newHighScore.score)) {
-		cout << "Invalid input. Please enter a valid number: ";
-		cin.clear();
-		cin.ignore(numeric_limits<streamsize>::max(), '\n');
-	}
-	if (newHighScore.score <= 0 || newHighScore.score > 999999999) {
-		cout << "Score must be a number above 0 but below 1 million.\n";
-		MainMenu();
-		return;
-	}
+	//Unfortunately for me, this \/ while loop had issues when spaces and new lines were entered so I had to make an entirely new function because it couldn't be simple.
+	//cout << "Enter your score: ";
+	//cin >> newHighScore.score;
+	//while (!(cin >> newHighScore.score) || newHighScore.score <= 0 || newHighScore.score > 999999999) {
+    //	cout << "Invalid input. Please enter a valid number: ";
+	//	cin.clear();
+	//	cin.ignore(numeric_limits<streamsize>::max(), '\n');
+	//}
+	newHighScore.score = GetValidatedInt("Enter your high score: ", 1, 999999999);
 	//I experimented using #include <ctime> to get the local time, but I kept getting error messages saying it was unsafe and the only solution I saw was to include #pragma warning(disable : 4996) 
-	// I felt this solution didn't conform to the instruction "Your completed program must compile without errors or warnings", so I instead opted to just have the user input the date and time manually and format it instead.
-	cout << "Enter the hour you achieved this score (00-23): ";
-	cin >> newHighScore.hour;
-	while (!(cin >> newHighScore.hour)) {
-		cout << "Invalid input. Please enter a valid number: ";
-		cin.clear();
-		cin.ignore(numeric_limits<streamsize>::max(), '\n');
-	}
-	if (newHighScore.hour < 0 || newHighScore.hour > 23) {
-		cout << "Hour must be between 00 and 23.\n";
-		MainMenu();
-		return;
-	}
-	cout << "Enter the minute you achieved this score (00-59): ";
-	cin >> newHighScore.minute;
-	while (!(cin >> newHighScore.minute)) {
-		cout << "Invalid input. Please enter a valid number: ";
-		cin.clear();
-		cin.ignore(numeric_limits<streamsize>::max(), '\n');
-	}
-	if (newHighScore.minute < 0 || newHighScore.minute > 59) {
-		cout << "Minute must be between 00 and 59.\n";
-		MainMenu();
-		return;
-	}
-	cout << "Enter the day you achieved this score (01-31): ";
-	cin >> newHighScore.day;
-	while (!(cin >> newHighScore.day)) {
-		cout << "Invalid input. Please enter a valid number: ";
-		cin.clear();
-		cin.ignore(numeric_limits<streamsize>::max(), '\n');
-	}
-	if (newHighScore.day < 1 || newHighScore.day > 31) {
-		cout << "Day must be between 01 and 31.\n";
-		MainMenu();
-		return;
-	}
-	cout << "Enter the month you achieved this score (01-12): ";
-	cin >> newHighScore.month;
-	while (!(cin >> newHighScore.month)) {
-		cout << "Invalid input. Please enter a valid number: ";
-		cin.clear();
-		cin.ignore(numeric_limits<streamsize>::max(), '\n');
-	}
-	if (newHighScore.month < 1 || newHighScore.month > 12) {
-		cout << "Month must be between 01 and 12.\n";
-		MainMenu();
-		return;
-	}
-	cout << "Enter the year you achieved this score (YYYY): ";
-	cin >> newHighScore.year;
-	while (!(cin >> newHighScore.year)) {
-		cout << "Invalid input. Please enter a valid number: ";
-		cin.clear();
-		cin.ignore(numeric_limits<streamsize>::max(), '\n');
-	}
-	if (newHighScore.year < 1000 || newHighScore.year > 9999) {
-		cout << "Year must be a positive 4 digit number.\n";
-		MainMenu();
-		return;
-	}
+	// I felt this solution didn't conform to the instruction "Your completed program must compile without errors or warnings", so I instead opted to just have the user input the date and time manually and format it later instead.
+	newHighScore.hour = GetValidatedInt("Enter the hour you achieved this score (00-23): ", 0, 23);
+	newHighScore.minute = GetValidatedInt("Enter the minute you achieved this score (00-59): ", 0, 59);
+	newHighScore.day = GetValidatedInt("Enter the day you achieved this score (01-31): ", 1, 31);
+	newHighScore.month = GetValidatedInt("Enter the month you achieved this score (01-12): ", 1, 12);
+	newHighScore.year = GetValidatedInt("Enter the year you achieved this score (YYYY): ", 1000, 9999);
 	//This checks to see if the player name entered matches any in the file.
 	int idx = FindByName(newHighScore.playerName);
 	//If the username exists
@@ -371,5 +313,28 @@ void SearchByName(const char* name) {
 	else {
 		MainMenu();
 		return;
+	}
+}
+
+//I was having issues with checking that the integer entry was valid, because my original while loop had issues with spaces and new lines, causing it to ignore inputs sometimes, so I instead wrote a new function to check for spaces and new lines too.
+int GetValidatedInt(const string& prompt, int minValue, int maxValue) {
+	int value;
+	while (true) {
+		cout << prompt;
+		if (cin >> value) {
+			if (value >= minValue && value <= maxValue) {
+				cin.ignore(numeric_limits<streamsize>::max(), '\n');
+				return value;
+			}
+			else {
+				cout << "Please enter a number between "
+					<< minValue << " and " << maxValue << ".\n";
+			}
+		}
+		else {
+			cout << "Invalid input. Please enter a whole number.\n";
+			cin.clear();
+		}
+		cin.ignore(numeric_limits<streamsize>::max(), '\n');
 	}
 }
