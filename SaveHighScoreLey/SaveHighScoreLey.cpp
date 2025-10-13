@@ -2,12 +2,14 @@
 #include <fstream>
 //Including iomanip to format the date and time output.
 #include <iomanip>
+//I had to include limits as I was getting errors using getline and searching it up said I should use cin.ignore to clear the input buffer as like with the pointers it was using random data.
+#include <limits>
 using namespace std;
 
 //Using a struct to group up a bunch of variables under one name and make it easier to customize and store
 struct HighScore {
 	//After consulting with people who had already done the project, I was told using a char array would be easier than a string.
-	char playerName[20];\
+	char playerName[20];
 	//I chose to use integers for the other variables since I found it easier to put restrictions in place for max-score, date and time.
 	int score;
 	int hour;
@@ -78,10 +80,18 @@ void SaveNewHighScore() {
 	HighScore newHighScore;
 	//Get user name.
 	cout << "Enter your name: ";
-	cin >> newHighScore.playerName;
+	//Using cin caused a massive error when using names with spaces, crashing the entire program. I switched to cin.getline to read the entire line instead.
+	cin.ignore(numeric_limits<streamsize>::max(), '\n');
+	cin.getline(newHighScore.playerName, 20);
 	//I chose 20 characters as it allows longer names/usernames and for people with common names they can customize it so 2 James don't overwrite each other's scores. It also keeps file size down but who cares about that lmao.
 	if (strlen(newHighScore.playerName) > 20) {
 		cout << "Name too long. Please use 20 characters or less.\n";
+		SaveNewHighScore();
+		return;
+	}
+	//I realised I forgot to check if no input was entered.
+	else if (strlen(newHighScore.playerName) == 0) {
+		cout << "Name cannot be blank.\n";
 		SaveNewHighScore();
 		return;
 	}
@@ -305,7 +315,8 @@ void SearchByName(const char* name) {
 	LoadFromFile();
 	HighScore searchHighScore;
 	cout << "Enter name to search for: ";
-	cin >> searchHighScore.playerName;
+	cin.ignore(numeric_limits<streamsize>::max(), '\n');
+	cin.getline(searchHighScore.playerName, 20);
 	int idx = FindByName(searchHighScore.playerName);
 	if (idx != -1) {
 		searchHighScore = highScores[idx];
