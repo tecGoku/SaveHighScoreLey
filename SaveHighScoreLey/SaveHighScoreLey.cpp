@@ -99,6 +99,12 @@ void SaveNewHighScore() {
 	//I also check to make sure someone hasn't entered a negative number or zero.
 	cout << "Enter your score: ";
 	cin >> newHighScore.score;
+	//Jaxon found that I had completely forgotten to check if non-numbers were entered, and crashed the program in 3 seconds after asked him to look over it, so I added this while loop to check if letters are entered.
+	while (!(cin >> newHighScore.score)) {
+		cout << "Invalid input. Please enter a valid number: ";
+		cin.clear();
+		cin.ignore(numeric_limits<streamsize>::max(), '\n');
+	}
 	if (newHighScore.score <= 0 || newHighScore.score > 999999999) {
 		cout << "Score must be a number above 0 but below 1 million.\n";
 		MainMenu();
@@ -108,6 +114,11 @@ void SaveNewHighScore() {
 	// I felt this solution didn't conform to the instruction "Your completed program must compile without errors or warnings", so I instead opted to just have the user input the date and time manually and format it instead.
 	cout << "Enter the hour you achieved this score (00-23): ";
 	cin >> newHighScore.hour;
+	while (!(cin >> newHighScore.hour)) {
+		cout << "Invalid input. Please enter a valid number: ";
+		cin.clear();
+		cin.ignore(numeric_limits<streamsize>::max(), '\n');
+	}
 	if (newHighScore.hour < 0 || newHighScore.hour > 23) {
 		cout << "Hour must be between 00 and 23.\n";
 		MainMenu();
@@ -115,6 +126,11 @@ void SaveNewHighScore() {
 	}
 	cout << "Enter the minute you achieved this score (00-59): ";
 	cin >> newHighScore.minute;
+	while (!(cin >> newHighScore.minute)) {
+		cout << "Invalid input. Please enter a valid number: ";
+		cin.clear();
+		cin.ignore(numeric_limits<streamsize>::max(), '\n');
+	}
 	if (newHighScore.minute < 0 || newHighScore.minute > 59) {
 		cout << "Minute must be between 00 and 59.\n";
 		MainMenu();
@@ -122,6 +138,11 @@ void SaveNewHighScore() {
 	}
 	cout << "Enter the day you achieved this score (01-31): ";
 	cin >> newHighScore.day;
+	while (!(cin >> newHighScore.day)) {
+		cout << "Invalid input. Please enter a valid number: ";
+		cin.clear();
+		cin.ignore(numeric_limits<streamsize>::max(), '\n');
+	}
 	if (newHighScore.day < 1 || newHighScore.day > 31) {
 		cout << "Day must be between 01 and 31.\n";
 		MainMenu();
@@ -129,6 +150,11 @@ void SaveNewHighScore() {
 	}
 	cout << "Enter the month you achieved this score (01-12): ";
 	cin >> newHighScore.month;
+	while (!(cin >> newHighScore.month)) {
+		cout << "Invalid input. Please enter a valid number: ";
+		cin.clear();
+		cin.ignore(numeric_limits<streamsize>::max(), '\n');
+	}
 	if (newHighScore.month < 1 || newHighScore.month > 12) {
 		cout << "Month must be between 01 and 12.\n";
 		MainMenu();
@@ -136,6 +162,11 @@ void SaveNewHighScore() {
 	}
 	cout << "Enter the year you achieved this score (YYYY): ";
 	cin >> newHighScore.year;
+	while (!(cin >> newHighScore.year)) {
+		cout << "Invalid input. Please enter a valid number: ";
+		cin.clear();
+		cin.ignore(numeric_limits<streamsize>::max(), '\n');
+	}
 	if (newHighScore.year < 1000 || newHighScore.year > 9999) {
 		cout << "Year must be a positive 4 digit number.\n";
 		MainMenu();
